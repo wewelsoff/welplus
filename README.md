@@ -1,10 +1,6 @@
 # 🚀 Wel+ Programming Language
 
-![Language](https://shields.io)
-![Frontend](https://shields.io)
-![Verifier](https://shields.io)
-![Runtime](https://shields.io)
-![Platform](https://shields.io)
+
 
 **Wel+** (*pronounced "Well-Plus"*, formerly *Diney*) is an experimental, statically typed compiled programming language featuring a custom three-address register intermediate representation (**WelIR**) and deterministic hardware thread-to-core affinity (`run_on_core`).
 
