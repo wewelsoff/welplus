@@ -1,0 +1,35 @@
+fn worker_loop() -> int {
+    let i: int = 0;
+    let acc: int = 0;
+
+    while i < 500000 {
+        acc = acc + i;
+        i = i + 1;
+    }
+
+    print("Worker finished on pinned CPU core! Sum:");
+    print(acc);
+    return acc;
+}
+
+fn main() -> int {
+    let cores: int = cpu_cores();
+    print("=== Wel+ System & Multicore Benchmark ===");
+    print("Logical CPU cores detected:");
+    print(cores);
+
+    let t0: int = clock_ms();
+
+    if cores >= 2 {
+        print("Pinning worker_loop to CPU Core #1...");
+        run_on_core(1, "worker_loop");
+    } else {
+        print("Single core mode: running on Core #0...");
+        run_on_core(0, "worker_loop");
+    }
+
+    let elapsed: int = clock_ms() - t0;
+    print("Total execution time (ms):");
+    print(elapsed);
+    return 0;
+}

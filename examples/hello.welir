@@ -1,0 +1,15 @@
+FUNC main() -> int
+  CONST_INT %t0, 10
+  STORE x, %t0
+  CONST_INT %t1, 32
+  STORE y, %t1
+  LOAD %t2, x
+  LOAD %t3, y
+  ADD %t4, %t2, %t3
+  STORE res, %t4
+  LOAD %t5, res
+  CALL %t6, print(%t5)
+  CONST_INT %t7, 0
+  RET %t7
+END_FUNC
+

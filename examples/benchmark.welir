@@ -1,0 +1,68 @@
+FUNC worker_loop() -> int
+  CONST_INT %t0, 0
+  STORE i, %t0
+  CONST_INT %t1, 0
+  STORE acc, %t1
+LABEL L0
+  LOAD %t2, i
+  CONST_INT %t3, 500000
+  LT %t4, %t2, %t3
+  JMP_IF_FALSE %t4, L1
+  LOAD %t5, acc
+  LOAD %t6, i
+  ADD %t7, %t5, %t6
+  STORE acc, %t7
+  LOAD %t8, i
+  CONST_INT %t9, 1
+  ADD %t10, %t8, %t9
+  STORE i, %t10
+  JMP L0
+LABEL L1
+  CONST_STR %t11, "Worker finished on pinned CPU core! Sum:"
+  CALL %t12, print(%t11)
+  LOAD %t13, acc
+  CALL %t14, print(%t13)
+  LOAD %t15, acc
+  RET %t15
+END_FUNC
+
+FUNC main() -> int
+  CALL %t16, cpu_cores()
+  STORE cores, %t16
+  CONST_STR %t17, "=== Wel+ System & Multicore Benchmark ==="
+  CALL %t18, print(%t17)
+  CONST_STR %t19, "Logical CPU cores detected:"
+  CALL %t20, print(%t19)
+  LOAD %t21, cores
+  CALL %t22, print(%t21)
+  CALL %t23, clock_ms()
+  STORE t0, %t23
+  LOAD %t24, cores
+  CONST_INT %t25, 2
+  GTE %t26, %t24, %t25
+  JMP_IF_FALSE %t26, L2
+  CONST_STR %t27, "Pinning worker_loop to CPU Core #1..."
+  CALL %t28, print(%t27)
+  CONST_INT %t29, 1
+  CONST_STR %t30, "worker_loop"
+  CALL %t31, run_on_core(%t29, %t30)
+  JMP L3
+LABEL L2
+  CONST_STR %t32, "Single core mode: running on Core #0..."
+  CALL %t33, print(%t32)
+  CONST_INT %t34, 0
+  CONST_STR %t35, "worker_loop"
+  CALL %t36, run_on_core(%t34, %t35)
+LABEL L3
+  CALL %t37, clock_ms()
+  LOAD %t38, t0
+  SUB %t39, %t37, %t38
+  STORE elapsed, %t39
+  CONST_STR %t40, "Total execution time (ms):"
+  CALL %t41, print(%t40)
+  LOAD %t42, elapsed
+  CALL %t43, print(%t42)
+  CONST_INT %t44, 0
+  RET %t44
+END_FUNC
+
