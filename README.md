@@ -1,105 +1,113 @@
-# Wel+ Programming Language
+# 🚀 Wel+ Programming Language
 
-**Wel+** (`.wel`) — экспериментальный компилируемый язык программирования со строгой статической типизацией, собственным трехадресным промежуточным представлением (**WelIR**) и поддержкой аппаратной привязки потоков к ядрам процессора (`run_on_core`).
+![Language](https://shields.io)
+![Frontend](https://shields.io)
+![Verifier](https://shields.io)
+![Runtime](https://shields.io)
+![Platform](https://shields.io)
 
-Проект построен на **полиглотной архитектуре**, где каждый компонент написан на оптимальном для своей задачи языке:
+**Wel+** (*pronounced "Well-Plus"*, formerly *Diney*) is an experimental, statically typed compiled programming language featuring a custom three-address register intermediate representation (**WelIR**) and deterministic hardware thread-to-core affinity (`run_on_core`).
 
-1. **Frontend Compiler (`compiler-rust` — Rust):**
-   * Лексер (`lexer.rs`) с точным трекингом строк и столбцов.
-   * Рекурсивный нисходящий парсер AST (`parser.rs`, `ast.rs`).
-   * Строгий семантический анализатор и проверка типов (`typechecker.rs`).
-   * Генератор трехадресного промежуточного кода `WelIR` (`codegen.rs`).
-2. **IR Inspector & CFG Analyzer (`inspector-java` — Java):**
-   * Статический валидатор байткода/IR (проверка целостности меток и переходов).
-   * Построение и визуализация графа потока управления (**Control Flow Graph — Basic Blocks**).
-   * Анализ использования виртуальных регистров и локальных переменных.
-3. **Native Virtual Machine & System Runtime (`runtime-cpp` — C++17 / Win32 API):**
-   * Быстрая регистровая виртуальная машина **WelVM** для исполнения `.welir`.
-   * Прямая интеграция с системными вызовами ОС Windows (`GetSystemInfo`, `SetThreadAffinityMask`, `std::chrono`).
-4. **Unified CLI Driver (`welc.py` — Python):**
-   * Единый конвейер сборки, статической верификации и запуска программ `.wel` одной командой.
+The project is built on a **polyglot architecture**, where each stage of the compilation and execution pipeline is engineered in the language best suited for its domain:
 
----
-
-## Архитектура конвейера
-
-```text
-  [ source.wel ]
-        │
-        ▼  (1) Rust Frontend: Lexer -> Parser -> TypeChecker -> CodeGen
-  [ source.welir ]
-        │
-        ├──► (2) Java Inspector: CFG Validation & Basic Block Graph
-        │
-        ▼  (3) C++17 WelVM: Native Execution & Win32 CPU Core Pinning
-  [ Program Output ]
-```
+1. **🦀 Compiler Frontend (`compiler-rust` — Rust):**
+   * Custom UTF-8 Lexer (`lexer.rs`) with precise line/column span tracking.
+   * Hand-written Recursive Descent Parser (`parser.rs`, `ast.rs`).
+   * Strict Static Semantic Analyzer & Type Checker (`typechecker.rs`).
+   * Three-Address Register Code Generator (`codegen.rs`) emitting `.welir`.
+2. **☕ Static Verifier & CFG Analyzer (`inspector-java` — Java):**
+   * Validates jump targets (`JMP`, `JMP_IF_FALSE`) and virtual register liveness (`%t0`, `%t1`...).
+   * Partitions instructions into **Basic Blocks** to build a **Control Flow Graph (CFG)**.
+3. **⚙️ Native Virtual Machine (`runtime-cpp` — C++17 / Win32 API):**
+   * High-performance register-based **WelVM** (`main.cpp`).
+   * Direct OS thread creation and hardware core pinning via Win32 `SetThreadAffinityMask`.
+4. **🐍 Unified CLI Driver (`welc.py` — Python):**
+   * Orchestrates the entire `Rust → Java → C++` pipeline in a single command.
 
 ---
 
-## Пример кода на Wel+ (`examples/benchmark.wel`)
+## 📚 Official Documentation (GitHub Wiki)
 
-```wel
-fn worker_loop() -> int {
+Full technical documentation, language specs, and internals are available in the **[Wel+ Wiki](https://github.com)**:
+
+* 🏠 **[Home & Language Infobox](https://github.com)** — Overview, paradigms, and toolchain summary.
+* 🏗️ **[Pipeline & WelVM Architecture](https://github.com)** — Deep dive into the Rust frontend, Java CFG verifier, and C++17 VM.
+* 📝 **[Syntax & Type System Reference](https://github.com)** — Primitive types (`int`, `float`, `str`, `bool`), functions, control flow, and `struct` definitions.
+* 🔧 **[WelIR Specification](https://github.com)** — Intermediate representation format and complete opcode catalog.
+* 🧵 **[Multithreading & Core Affinity Guide](https://github.com)** — How `cpu_cores()`, `clock_ms()`, and `run_on_core()` work on Windows x86-64.
+
+---
+
+## 💻 Code Example (`examples/benchmark.wel`)
+
+```rust
+fn worker_task() -> int {
+    let start: int = clock_ms();
     let i: int = 0;
-    let acc: int = 0;
+    let sum: int = 0;
 
     while i < 500000 {
-        acc = acc + i;
+        sum = sum + (i * 3) % 7;
         i = i + 1;
     }
 
-    print("Worker finished on pinned CPU core! Sum:");
-    print(acc);
-    return acc;
+    let elapsed: int = clock_ms() - start;
+    print("Core task finished! Checksum:");
+    print(sum);
+    print("Elapsed time (ms):");
+    print(elapsed);
+    return 0;
 }
 
 fn main() -> int {
     let cores: int = cpu_cores();
-    print("Logical CPU cores detected:");
+    print("Detected logical CPU cores:");
     print(cores);
 
-    let t0: int = clock_ms();
-    run_on_core(1, "worker_loop");
-
-    let elapsed: int = clock_ms() - t0;
-    print("Total execution time (ms):");
-    print(elapsed);
+    // Pin worker_task strictly to logical core #1
+    run_on_core(1, "worker_task");
     return 0;
 }
 ```
 
 ---
 
-## Сборка и запуск
+## ⚡ Quick Start
 
-### Требования
-* **Rust** (`cargo`)
-* **C++17** (`g++` / `clang++` с поддержкой Windows API)
-* **Java JDK 17+** (`javac` / `java`)
+### Prerequisites
+* **Rust** (`cargo` / `rustc`)
+* **Java JDK** (`javac` / `java`)
+* **C++17 Compiler** (`clang++` or `g++` with Win32 headers)
 * **Python 3.10+**
 
-### 1. Сборка компонентов
-```powershell
-# Сборка компилятора на Rust
-cd compiler-rust
-cargo build
-cd ..
+### Build & Run
+1. Build the C++ runtime VM:
+   ```bash
+   g++ -O3 -std=c++17 runtime-cpp/src/main.cpp -o runtime-cpp/welvm.exe
+   ```
+2. Run any `.wel` program through the unified pipeline:
+   ```bash
+   python welc.py examples/hello.wel
+   python welc.py examples/benchmark.wel
+   ```
 
-# Сборка виртуальной машины на C++
-g++ -O3 -std=c++17 runtime-cpp\src\main.cpp -o runtime-cpp\welvm.exe
+---
 
-# Компиляция статического анализатора на Java
-javac -encoding UTF-8 inspector-java\src\Main.java
-```
+## 📂 Repository Structure
 
-### 2. Запуск программы на Wel+
-```powershell
-python welc.py examples\benchmark.wel
+```text
+welplus/
+├── compiler-rust/     # Rust lexer, recursive descent parser, typechecker & WelIR codegen
+├── inspector-java/    # Java static IR validator & Control Flow Graph (CFG) analyzer
+├── runtime-cpp/       # C++17 register-based WelVM & Win32 thread affinity runtime
+├── examples/          # Sample programs (hello.wel, benchmark.wel)
+├── spec/              # Language specification notes
+├── welc.py            # Unified Python CLI compiler & runner
+└── README.md
 ```
 
 ---
 
-## Автор
-Разработано **Даней (`wewelsoff`)** — [GitHub Profile](https://github.com)
+## 👤 Author
 
+Created by **Danya ([wewelsoff](https://github.com))** • Personal Website: **[wewelsoff.github.io](https://github.io)**
