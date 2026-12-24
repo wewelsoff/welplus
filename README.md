@@ -131,4 +131,3 @@ welplus/
 ## Author
 
 Developed by **Danya ([wewelsoff](https://github.com))** — [wewelsoff.github.io](https://github.io)
-
