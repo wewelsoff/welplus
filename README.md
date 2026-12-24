@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="logo.svg" width="120" height="120" alt="Wel+ Logo">
+  <img src="./logo.svg?v=2" width="120" height="120" alt="Wel+ Logo">
   <h1>Wel+ Programming Language</h1>
   <p><strong>Statically typed compiled language with deterministic thread-to-core affinity and a polyglot toolchain.</strong></p>
   <p>
