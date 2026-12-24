@@ -1,0 +1,29 @@
+<svg xmlns="http://w3.org" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#24212E"/>
+      <stop offset="100%" stop-color="#15161D"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E85D56"/>
+      <stop offset="100%" stop-color="#F3B95F"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Шестиугольный щит -->
+  <polygon points="128,14 230,72 230,184 128,242 26,184 26,72"
+           fill="url(#bgGrad)" stroke="url(#accentGrad)" stroke-width="8" stroke-linejoin="round"/>
+
+  <!-- Буква W (идеально отцентрована в паре с плюсом) -->
+  <path d="M50,94 L72,168 L95,116 L118,168 L140,94"
+        fill="none" stroke="#FDF6F2" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Знак + (сбалансированный отступ от правой грани) -->
+  <path d="M178,86 L178,132 M155,109 L201,109"
+        stroke="url(#accentGrad)" stroke-width="15" stroke-linecap="round"/>
+
+  <!-- Три точки снизу (Rust, Java, C++) -->
+  <circle cx="104" cy="198" r="6" fill="#E85D56"/>
+  <circle cx="128" cy="198" r="6" fill="#F3B95F"/>
+  <circle cx="152" cy="198" r="6" fill="#3B9ED8"/>
+</svg>
